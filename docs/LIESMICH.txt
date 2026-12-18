@@ -1,0 +1,147 @@
+﻿Blender Reverb 63  -  Version 1.0.0
+Röhren-Federhall für Windows (64 Bit, VST3)
+==================================================
+
+Blender Reverb 63 klingt wie die klassischen Röhren-Hallgeräte vom Typ 6G15 aus dem Jahr 1963.
+Diese Geräte standen zwischen Gitarre und Verstärker und machen den typischen Surf-Hall
+der frühen Sechziger: das "Tropfen" und "Spritzen" der Federn beim Anschlag.
+
+
+INSTALLATION
+------------
+1. Den Ordner "BlenderReverb63.vst3" komplett kopieren nach
+
+       C:\Program Files\Common Files\VST3\
+
+   Windows fragt dabei nach Administratorrechten.
+
+2. Die DAW neu starten. Falls das Plugin nicht erscheint, nach neuen Plugins suchen lassen.
+   In REAPER: Optionen > Einstellungen > Plug-ins > VST > "Re-scan".
+
+3. In der Plugin-Liste heißt es "Blender Reverb 63", Hersteller "Vintage63".
+
+Aktualisieren: Die DAW vorher schließen und die alte Datei ersetzen. Eine DAW lädt das
+Plugin einmal beim ersten Öffnen und tauscht es erst nach einem Neustart aus.
+
+
+DIE BEDIENELEMENTE AM GERÄT
+---------------------------
+ON / OFF (Kippschalter links)
+    Schaltet das Gerät ein oder aus. Die rote Lampe leuchtet im Betrieb.
+    Ausgeschaltet läuft das Signal unverändert durch (Bypass).
+
+3/4 AMP. (kleine Kappe neben dem Schalter)
+    Der Sicherungshalter des Originals (Sicherung 3/4 Ampere). Reine Dekoration ohne Funktion.
+
+DWELL
+    Wie stark die Federn angetrieben werden. Niedrig: zarter, leiser Hall.
+    Hoch: dichter, "spritziger" Hall, die Treiberröhre fängt an zu zerren.
+
+MIXER
+    Wie viel Hall zum trockenen Signal dazukommt. Bis etwa 7 bleibt das trockene Signal
+    voll erhalten, bei 10 hört man fast nur noch Hall.
+
+TONE
+    Klangfarbe des Halls. Niedrig: dunkel und weich. Hoch: hell und glasig.
+
+INPUT / OUTPUT (Leiste unten)
+    Eingangs- und Ausgangspegel in dB (-24 bis +24). Mehr Eingang treibt die
+    Röhrenstufen stärker an. Die Anzeigen daneben zeigen den Pegel links und rechts.
+
+CUT-OFF
+    Der Fußschalter des Originals. Er schaltet den Hall sofort stumm, das trockene Signal
+    läuft weiter. Die rote LED daneben leuchtet, solange der Hall abgeschaltet ist.
+    Wozu: für abgehackte Stopps und trockene Stellen im Song, ohne die Hall-Einstellung
+    zu verlieren. Weil nur der Ausgang der Federn stummgeschaltet wird, klingen die Federn
+    intern weiter: Schaltet man kurz nach dem Stopp wieder ein, hört man den Rest der
+    Hallfahne. Lässt sich in der DAW automatisieren (Parameter "Cut-Off").
+
+Bedienung mit der Maus
+    Ziehen nach oben/unten dreht einen Regler, Shift + Ziehen dreht fein,
+    das Mausrad geht auch. Doppelklick setzt einen Regler auf seinen Grundwert zurück.
+    Das Fenster lässt sich an der Ecke größer und kleiner ziehen, das Seitenverhältnis bleibt.
+
+
+PRESETS
+-------
+Oben links in der Leiste stehen der Name des Presets und die Knöpfe < und >
+(vorheriges / nächstes Preset), SAVE und RESET.
+
+Preset wählen
+    Auf den Namen klicken: Es öffnet sich eine Liste mit zwei Spalten.
+    Links die 12 mitgelieferten Presets (FACTORY), rechts deine eigenen (MY PRESETS).
+    Bei vielen eigenen Presets mit dem Mausrad blättern.
+
+Sternchen hinter dem Namen ( * )
+    Du hast seit dem Laden etwas verstellt. Das Preset selbst ist unverändert.
+
+SAVE: eigenes Preset speichern
+    Klick auf SAVE öffnet ein Fenster mit einem Namensvorschlag ("My Preset 1" usw.).
+    Einfach lostippen, um den Vorschlag zu ersetzen, dann Enter oder SAVE.
+    Esc oder CANCEL bricht ab. Ist gerade ein eigenes Preset gewählt, steht dessen Name
+    im Feld: SAVE überschreibt es dann mit den aktuellen Einstellungen.
+    Hinweis für REAPER: Kommen die Tasten nicht im Plugin an, im FX-Fenster oben rechts
+    unter "+" die Option "Send all keyboard input to plug-in" einschalten. Ohne Tippen wird
+    der vorgeschlagene Name verwendet.
+
+RESET: zurück zum gespeicherten Stand
+    Setzt alle Regler auf die Werte des gewählten Presets zurück, egal ob mitgeliefert
+    oder eigenes. Das Sternchen verschwindet dann.
+
+Eigenes Preset löschen
+    In der Liste mit der Maus auf das eigene Preset gehen, rechts erscheint ein x.
+    Einmal klicken: es wird rot "DELETE?" angezeigt. Noch einmal klicken: gelöscht.
+    Die mitgelieferten Presets lassen sich nicht löschen oder überschreiben, sie sind
+    also immer da, um neu anzufangen.
+
+Wo die eigenen Presets liegen
+    %APPDATA%\Vintage63\Blender Reverb 63\Presets\
+    (Im Explorer in die Adresszeile eingeben.) Pro Preset gibt es eine kleine Textdatei.
+    Die Dateien kann man sichern, an andere weitergeben oder in diesen Ordner kopieren.
+
+Im Projekt
+    Die DAW speichert alle Reglerstellungen und den Namen des Presets mit dem Projekt.
+
+
+MOD / TANK (aufklappbare Erweiterungen)
+---------------------------------------
+Der Knopf MOD / TANK klappt unten eine Schublade mit weiteren Einstellungen auf.
+
+DECAY        Länge der Hallfahne (bei 5,5 auf dem 6G15-Tank etwa 3,3 Sekunden).
+TENSION      Spannung der Federn: verändert das typische "Zwitschern" und die Tonhöhe.
+TANK LENGTH  Bauart des Federtanks: 6G15 (Original), SHORT (kurz, eng),
+             LONG (lang, weit), TUBBY (dumpf, rund).
+SPREAD       0 = Mono wie das Original, höher = breites Stereo-Bild.
+BLOOM        Macht den Anschlag weicher, der Hall schwillt sanfter an.
+DRIP         Stärke des typischen Surf-"Tropfens" beim Anschlag.
+DRIVER TUBE  Treiberröhre: 6K6 (Original, knackiger) oder 6V6 (wärmer, runder).
+VOICING      THIN (schlank), STOCK (Original), FAT (mehr Bässe).
+KICK TANK    Simuliert einen Stoß gegen das Gerät: die Federn krachen.
+             Geht auch durch Klicken auf die Federn im Tank-Fenster.
+
+BROWN / BLONDE wählt die Farbe des Gehäuses, am Klang ändert das nichts.
+
+
+SURF-EINSTELLUNG ZUM START
+--------------------------
+DWELL 7 bis 9, MIXER 6 bis 8, TONE ab 6. Dann nach Gehör nachregeln.
+Verschwimmen die Akkorde, MIXER etwas zurücknehmen.
+Ein guter Startpunkt ist auch das Preset "Miserlou '63 Drip".
+
+
+SYSTEMVORAUSSETZUNGEN
+---------------------
+Windows 10 oder 11 (64 Bit) und ein Programm, das VST3-Plugins lädt, zum Beispiel
+REAPER, Cubase, Bitwig, Studio One oder Ableton Live ab Version 11.
+
+
+LIZENZ UND HINWEISE
+-------------------
+Das Plugin ist kostenlos. Benutzung auf eigene Gefahr, ohne Gewähr.
+
+Blender Reverb 63 steht in keiner Verbindung zur Fender Musical Instruments Corporation
+oder zur Blender Foundation und wird von ihnen weder unterstützt noch gefördert.
+"6G15" bezeichnet nur die historische Schaltung, an der sich der Klang orientiert.
+Alle Marken gehören ihren Inhabern.
+
+Verwendete fremde Bestandteile und ihre Lizenzen: siehe THIRD-PARTY-LICENSES.txt.

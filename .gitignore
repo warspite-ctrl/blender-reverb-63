@@ -1,0 +1,7 @@
+build/
+design/render/
+design/render_logo/
+design/render_test/
+design/shots/
+__pycache__/
+*.pyc
