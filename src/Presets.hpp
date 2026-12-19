@@ -3,8 +3,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // This program is free software: you can redistribute it and/or modify it under the terms of the
 // GNU General Public License as published by the Free Software Foundation, either version 3 of the
-// License, or (at your option) any later version. See the LICENSE file for details.
-
 #ifndef V63_PRESETS_HPP_INCLUDED
 #define V63_PRESETS_HPP_INCLUDED
 
@@ -34,8 +32,8 @@ struct Preset {
 static constexpr Preset kFactoryPresets[] = {
     // Name,                     In,  Dwell, Mix,  Tone, Out,  Dec,  Tens, Tank,       Sprd, Blm,  Drip, Tube,     Voice
     { "Stock '63 6G15",          0.0f, 5.5f, 4.5f, 6.0f, 0.0f, 5.5f, 5.0f, kTank6G15,  0.0f, 1.5f, 6.0f, kTube6K6, kVoicingStock },
-    { "Miserlou '63 Drip",       1.5f, 8.8f, 6.2f, 7.6f, 0.0f, 6.4f, 5.4f, kTank6G15,  2.5f, 1.0f, 9.2f, kTube6K6, kVoicingStock },
-    { "King of the Surf",        1.0f, 7.8f, 5.6f, 7.2f, 0.0f, 6.8f, 5.2f, kTank6G15,  4.0f, 1.8f, 8.4f, kTube6K6, kVoicingStock },
+    { "Miserlou '63 Drip",       1.0f, 7.6f, 5.0f, 7.6f, 0.0f, 3.9f, 5.4f, kTank6G15,  2.5f, 1.0f, 8.4f, kTube6K6, kVoicingStock },
+    { "King of the Surf",        0.5f, 6.4f, 4.4f, 7.2f, 0.0f, 3.3f, 5.2f, kTank6G15,  4.0f, 1.2f, 7.2f, kTube6K6, kVoicingStock },
     { "Studio Stereo Spring",    0.0f, 4.8f, 3.8f, 5.5f, 0.0f, 5.2f, 5.0f, kTank6G15,  7.5f, 3.2f, 4.5f, kTube6V6, kVoicingStock },
     { "6V6 Vintage Cream",       0.5f, 6.2f, 4.8f, 4.6f, 0.0f, 6.0f, 4.4f, kTank6G15,  4.5f, 3.5f, 5.2f, kTube6V6, kVoicingFat   },
     { "Spaghetti Western",       0.0f, 7.0f, 5.8f, 3.8f, 0.0f, 7.8f, 3.8f, kTankLong,  5.0f, 4.0f, 6.5f, kTube6V6, kVoicingFat   },

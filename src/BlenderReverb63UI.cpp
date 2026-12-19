@@ -3,8 +3,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // This program is free software: you can redistribute it and/or modify it under the terms of the
 // GNU General Public License as published by the Free Software Foundation, either version 3 of the
-// License, or (at your option) any later version. See the LICENSE file for details.
-
 // "Blender Reverb 63" GUI.
 // The cabinet, control panel, handle, knobs, jewel lamp and switch are Blender renders
 // (design/make_gui_blender.py), packed into UiAssets.hpp by design/gen_assets.py. Geometry comes from
@@ -995,10 +993,10 @@ private:
         // slow breathing of the lamp on top of the lit render
         const float pulse = 0.5f + 0.5f * std::sin(fJewelPulse);
         beginPath();
-        circle(kJewelX, kJewelY, 24.0f);
-        fillPaint(radialGradient(kJewelX, kJewelY, 10.0f, 24.0f,
-                                 Color(255, 40, 16, (static_cast<uint8_t>(8 + 18 * pulse)) / 255.0f),
-                                 Color(255, 30, 10, 0.000f)));
+        circle(kJewelX, kJewelY, 22.0f);
+        fillPaint(radialGradient(kJewelX, kJewelY, 9.0f, 22.0f,
+                                 Color(255, 90, 40, (4.0f + 9.0f * pulse) / 255.0f),
+                                 Color(255, 70, 30, 0.000f)));
         fill();
     }
 

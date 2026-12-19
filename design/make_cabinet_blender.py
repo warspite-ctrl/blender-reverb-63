@@ -1,7 +1,5 @@
 # Blender Reverb 63 - artwork pipeline
 # Copyright (C) 2026 Vintage63 and contributors
-# SPDX-License-Identifier: GPL-3.0-or-later
-
 # The amp itself for "Blender Reverb Unit 6G15": a 1963-style reverb cabinet seen from the front and
 # above (orthographic camera tilted by layout.CAM_TILT_DEG), modelled in inches.
 # Run: blender -b --factory-startup -P make_cabinet_blender.py -- <ABSOLUTE out_dir> <job> [samples]
@@ -514,17 +512,21 @@ def jewel(x, y, on, M):
     b.inputs["Transmission Weight"].default_value = 0.8
     b.inputs["IOR"].default_value = 1.55
     if on:
-        b.inputs["Emission Color"].default_value = (1.0, 0.05, 0.02, 1)
-        b.inputs["Emission Strength"].default_value = 0.7
+        # subdued: deep ruby with a warm glow from the bulb behind it, not a flat signal red
+        b.inputs["Emission Color"].default_value = (0.85, 0.07, 0.03, 1)
+        b.inputs["Emission Strength"].default_value = 0.1
     dome.data.materials.append(g)
     cyl("jw_back", r * 0.95, PZ, PZ + 0.06, (x, y, 0),
-        simple("lampback_" + ("on" if on else "off"), (0.9, 0.2, 0.08) if on else (0.02, 0.0, 0.0), 0.0, 0.5,
-               emit=(1.0, 0.28, 0.08) if on else None, emit_strength=1.2 if on else 0.0), 48)
+        simple("lampback_off", (0.02, 0.0, 0.0), 0.0, 0.5), 48)
+    if on:
+        # small warm bulb in the centre, so the rim of the jewel stays dark ruby
+        cyl("jw_bulb", r * 0.5, PZ + 0.06, PZ + 0.075, (x, y, 0),
+            simple("lampbulb_on", (0.6, 0.18, 0.06), 0.0, 0.5, emit=(1.0, 0.4, 0.16), emit_strength=0.42), 48)
     if on:
         # the lamp throws a little red light onto the plate
         ld = bpy.data.lights.new("jewel_light", "POINT")
-        ld.energy = 2.5
-        ld.color = (1.0, 0.12, 0.05)
+        ld.energy = 0.9
+        ld.color = (1.0, 0.3, 0.16)
         ld.shadow_soft_size = 0.2
         lo = link(bpy.data.objects.new("jewel_light", ld))
         lo.location = (x, y, PZ + 0.45)

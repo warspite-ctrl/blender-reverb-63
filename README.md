@@ -10,7 +10,7 @@ units: the early-sixties surf sound, with a photoreal amp-style interface render
 - 12 factory presets plus your own presets (SAVE / RESET / delete)
 - Brown or blonde cabinet, resizable window
 
-**Download:** see the [Releases](../../releases) page. The manual is in
+**Download (always the latest version):** [BlenderReverb63-win64.zip](https://github.com/warspite-ctrl/blender-reverb-63/releases/latest/download/BlenderReverb63-win64.zip). All versions are on the [Releases](../../releases) page. The manual is in
 [docs/README.txt](docs/README.txt) (English) and [docs/LIESMICH.txt](docs/LIESMICH.txt) (Deutsch).
 
 > **Deutsch:** Kostenloser Röhren-Federhall (VST3) im Stil der 6G15-Hallgeräte von 1963.

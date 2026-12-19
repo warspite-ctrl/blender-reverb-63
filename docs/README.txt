@@ -1,4 +1,4 @@
-﻿Blender Reverb 63  -  Version 1.0.0
+﻿Blender Reverb 63  -  Version 1.0.1
 Tube spring reverb for Windows (64-bit, VST3)
 ==================================================
 (Deutsche Anleitung: LIESMICH.txt)
@@ -61,7 +61,7 @@ BLOOM (softer attack, swelling tail), DRIP (amount of surf drip), DRIVER TUBE (6
 6V6 warmer), VOICING (THIN / STOCK / FAT), KICK TANK (crash the springs; clicking the springs
 does the same). BROWN / BLONDE only changes the cabinet colour.
 
-Surf starting point: DWELL 7-9, MIXER 6-8, TONE 6 and up, or the preset "Miserlou '63 Drip".
+Surf starting point: DWELL 6-8, MIXER 4-6, TONE 6 and up, or the preset "Miserlou '63 Drip".
 
 
 REQUIREMENTS

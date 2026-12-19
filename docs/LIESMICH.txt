@@ -1,4 +1,4 @@
-﻿Blender Reverb 63  -  Version 1.0.0
+﻿Blender Reverb 63  -  Version 1.0.1
 Röhren-Federhall für Windows (64 Bit, VST3)
 ==================================================
 
@@ -124,7 +124,7 @@ BROWN / BLONDE wählt die Farbe des Gehäuses, am Klang ändert das nichts.
 
 SURF-EINSTELLUNG ZUM START
 --------------------------
-DWELL 7 bis 9, MIXER 6 bis 8, TONE ab 6. Dann nach Gehör nachregeln.
+DWELL 6 bis 8, MIXER 4 bis 6, TONE ab 6. Dann nach Gehör nachregeln.
 Verschwimmen die Akkorde, MIXER etwas zurücknehmen.
 Ein guter Startpunkt ist auch das Preset "Miserlou '63 Drip".
 
