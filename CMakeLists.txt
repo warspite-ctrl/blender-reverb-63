@@ -17,8 +17,15 @@ endif()
 
 add_subdirectory(dpf)
 
+# Windows: VST3 + standalone (used for UI screenshots); macOS: VST3 + Audio Unit
+if(APPLE)
+    set(V63_TARGETS vst3 au)
+else()
+    set(V63_TARGETS vst3 jack)
+endif()
+
 dpf_add_plugin(BlenderReverb63
-    TARGETS vst3 jack
+    TARGETS ${V63_TARGETS}
     UI_TYPE opengl
     FILES_DSP
         src/BlenderReverb63Plugin.cpp
@@ -30,14 +37,16 @@ target_include_directories(BlenderReverb63 PUBLIC
     "${CMAKE_CURRENT_SOURCE_DIR}/src"
 )
 
-if(MINGW)
+if(MINGW OR APPLE)
     target_compile_options(BlenderReverb63 PUBLIC -O3 -ffast-math -fno-finite-math-only)
+endif()
+if(MINGW)
     target_link_options(BlenderReverb63-vst3 PRIVATE -static -static-libgcc -static-libstdc++)
 endif()
 
 # Offline DSP verification harness (not shipped as a plugin)
 add_executable(dsp_verify src/dsp_test.cpp)
 target_include_directories(dsp_verify PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src")
-if(MINGW)
+if(MINGW OR APPLE)
     target_compile_options(dsp_verify PRIVATE -O3 -ffast-math -fno-finite-math-only -Wall -Wextra)
 endif()

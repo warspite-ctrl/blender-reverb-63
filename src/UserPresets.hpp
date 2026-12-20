@@ -7,7 +7,8 @@
 
 // User presets for Blender Reverb 63: one small text file per preset in
 //   %APPDATA%\Vintage63\Blender Reverb 63\Presets\<name>.preset   (Windows)
-//   ~/.config/Vintage63/Blender Reverb 63/Presets/<name>.preset   (elsewhere)
+//   ~/.config/Vintage63/Blender Reverb 63/Presets/<name>.preset   (Linux)
+//   ~/Library/Application Support/Vintage63/Blender Reverb 63/Presets/<name>.preset   (macOS)
 // File format: "key=value" lines, keys as in kKeys below. Unknown keys are ignored.
 #pragma once
 
@@ -35,6 +36,9 @@ inline fs::path presetDir() {
 #ifdef _WIN32
     const wchar_t* base = _wgetenv(L"APPDATA");
     fs::path p = base ? fs::path(base) : fs::path(L".");
+#elif defined(__APPLE__)
+    const char* home = std::getenv("HOME");
+    fs::path p = (home ? fs::path(home) : fs::path(".")) / "Library" / "Application Support";
 #else
     const char* xdg = std::getenv("XDG_CONFIG_HOME");
     const char* home = std::getenv("HOME");
