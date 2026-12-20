@@ -1,5 +1,5 @@
-﻿Blender Reverb 63  -  Version 1.0.1
-Röhren-Federhall für Windows (64 Bit, VST3)
+﻿Blender Reverb 63  -  Version 1.0.2
+Röhren-Federhall für Windows (VST3) und Mac (VST3, AU)
 ==================================================
 
 Blender Reverb 63 klingt wie die klassischen Röhren-Hallgeräte vom Typ 6G15 aus dem Jahr 1963.
@@ -7,8 +7,8 @@ Diese Geräte standen zwischen Gitarre und Verstärker und machen den typischen 
 der frühen Sechziger: das "Tropfen" und "Spritzen" der Federn beim Anschlag.
 
 
-INSTALLATION
-------------
+INSTALLATION (WINDOWS)
+----------------------
 1. Den Ordner "BlenderReverb63.vst3" komplett kopieren nach
 
        C:\Program Files\Common Files\VST3\
@@ -22,6 +22,31 @@ INSTALLATION
 
 Aktualisieren: Die DAW vorher schließen und die alte Datei ersetzen. Eine DAW lädt das
 Plugin einmal beim ersten Öffnen und tauscht es erst nach einem Neustart aus.
+
+
+INSTALLATION (MAC)
+------------------
+Läuft ab macOS 10.15 auf Apple-Silicon- und Intel-Macs. Download: BlenderReverb63-mac.zip
+
+1. Die ZIP-Datei per Doppelklick entpacken.
+
+2. Im Finder "Gehe zu" > "Gehe zum Ordner..." wählen und eingeben:
+
+       ~/Library/Audio/Plug-Ins/
+
+   - "BlenderReverb63.vst3"      in den Ordner  VST3        kopieren
+   - "BlenderReverb63.component" in den Ordner  Components  kopieren (Logic, GarageBand)
+
+3. Das Plugin ist kostenlos und nicht bei Apple registriert ("notarisiert"). macOS
+   blockiert es deshalb zunächst. Einmal im Programm "Terminal" eingeben und Enter drücken:
+
+       xattr -dr com.apple.quarantine ~/Library/Audio/Plug-Ins/VST3/BlenderReverb63.vst3 ~/Library/Audio/Plug-Ins/Components/BlenderReverb63.component
+
+4. Die DAW neu starten. Logic prüft neue Audio Units beim Start automatisch.
+
+Hinweis: Die Mac-Version wird automatisch gebaut und geprüft (auval, pluginval). Auf einem
+echten Mac wurde sie vom Entwickler bisher nicht ausprobiert. Rückmeldungen sind willkommen:
+https://github.com/warspite-ctrl/blender-reverb-63/issues
 
 
 DIE BEDIENELEMENTE AM GERÄT
@@ -95,8 +120,11 @@ Eigenes Preset löschen
     also immer da, um neu anzufangen.
 
 Wo die eigenen Presets liegen
-    %APPDATA%\Vintage63\Blender Reverb 63\Presets\
-    (Im Explorer in die Adresszeile eingeben.) Pro Preset gibt es eine kleine Textdatei.
+    Windows: %APPDATA%\Vintage63\Blender Reverb 63\Presets\
+             (Im Explorer in die Adresszeile eingeben.)
+    Mac:     ~/Library/Application Support/Vintage63/Blender Reverb 63/Presets/
+             (Im Finder mit "Gehe zu" > "Gehe zum Ordner..." öffnen.)
+    Pro Preset gibt es eine kleine Textdatei.
     Die Dateien kann man sichern, an andere weitergeben oder in diesen Ordner kopieren.
 
 Im Projekt

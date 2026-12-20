@@ -1,5 +1,5 @@
-﻿Blender Reverb 63  -  Version 1.0.1
-Tube spring reverb for Windows (64-bit, VST3)
+﻿Blender Reverb 63  -  Version 1.0.2
+Tube spring reverb for Windows (VST3) and macOS (VST3, AU)
 ==================================================
 (Deutsche Anleitung: LIESMICH.txt)
 
@@ -7,8 +7,8 @@ Blender Reverb 63 is modelled on the classic 1963 6G15-style tube reverb units t
 between guitar and amp: the early-sixties surf sound with its splashy "drip".
 
 
-INSTALLATION
-------------
+INSTALLATION (WINDOWS)
+----------------------
 1. Copy the whole "BlenderReverb63.vst3" folder to
        C:\Program Files\Common Files\VST3\
    (Windows asks for administrator rights.)
@@ -17,6 +17,20 @@ INSTALLATION
 3. Look for "Blender Reverb 63", vendor "Vintage63".
 
 To update, close the DAW first and replace the file.
+
+
+INSTALLATION (MAC)
+------------------
+macOS 10.15 or later, Apple Silicon and Intel. Download: BlenderReverb63-mac.zip
+1. Unzip, then in Finder choose Go > Go to Folder... and enter  ~/Library/Audio/Plug-Ins/
+   Copy "BlenderReverb63.vst3" into VST3 and "BlenderReverb63.component" into Components.
+2. The plugin is free and not notarized by Apple, so macOS blocks it at first.
+   Run this once in Terminal:
+       xattr -dr com.apple.quarantine ~/Library/Audio/Plug-Ins/VST3/BlenderReverb63.vst3 ~/Library/Audio/Plug-Ins/Components/BlenderReverb63.component
+3. Restart your DAW.
+The Mac build is made and validated automatically (auval, pluginval) but has not been
+tried on a real Mac by the developer yet. Feedback is welcome:
+https://github.com/warspite-ctrl/blender-reverb-63/issues
 
 
 CONTROLS
@@ -49,8 +63,9 @@ RESET   Returns all controls to the stored values of the selected preset.
 Delete  Hover one of your presets in the list, click the x, then click "DELETE?" again.
         Factory presets cannot be deleted or overwritten.
 
-Your presets are small text files in  %APPDATA%\Vintage63\Blender Reverb 63\Presets\
-and can be backed up or shared.
+Your presets are small text files and can be backed up or shared:
+  Windows: %APPDATA%\Vintage63\Blender Reverb 63\Presets\
+  Mac:     ~/Library/Application Support/Vintage63/Blender Reverb 63/Presets/
 
 
 MOD / TANK

@@ -1,6 +1,6 @@
 # Blender Reverb 63
 
-A free tube spring reverb plugin (VST3) modelled on the classic 1963 6G15-style outboard reverb
+A free tube spring reverb plugin (VST3 for Windows and macOS, AU for macOS) modelled on the classic 1963 6G15-style outboard reverb
 units: the early-sixties surf sound, with a photoreal amp-style interface rendered in Blender.
 
 ![Blender Reverb 63, brown cabinet with the MOD / TANK drawer open](docs/screenshot-brown.png)
@@ -10,7 +10,7 @@ units: the early-sixties surf sound, with a photoreal amp-style interface render
 - 12 factory presets plus your own presets (SAVE / RESET / delete)
 - Brown or blonde cabinet, resizable window
 
-**Download (always the latest version):** [BlenderReverb63-win64.zip](https://github.com/warspite-ctrl/blender-reverb-63/releases/latest/download/BlenderReverb63-win64.zip). All versions are on the [Releases](../../releases) page. The manual is in
+**Download (always the latest version):** [Windows](https://github.com/warspite-ctrl/blender-reverb-63/releases/latest/download/BlenderReverb63-win64.zip) · [Mac](https://github.com/warspite-ctrl/blender-reverb-63/releases/latest/download/BlenderReverb63-mac.zip) (VST3 + AU, Apple Silicon and Intel). All versions are on the [Releases](../../releases) page. The manual is in
 [docs/README.txt](docs/README.txt) (English) and [docs/LIESMICH.txt](docs/LIESMICH.txt) (Deutsch).
 
 > **Deutsch:** Kostenloser Röhren-Federhall (VST3) im Stil der 6G15-Hallgeräte von 1963.
@@ -37,6 +37,17 @@ Results in `build/bin/`:
 - `build/dsp_verify.exe`: offline checks of the reverb engine (decay times, bypass, cut-off ...)
 
 If you cloned without `--recursive`, run `git submodule update --init --recursive` first.
+
+### macOS
+
+The Mac version (VST3 + AU, universal) is built by GitHub Actions, see
+[.github/workflows/build-mac.yml](.github/workflows/build-mac.yml): it also runs the DSP checks,
+Apple's `auval` and `pluginval`. Locally on a Mac:
+
+```sh
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_OSX_ARCHITECTURES="arm64;x86_64"
+cmake --build build -j
+```
 
 ## Project layout
 
