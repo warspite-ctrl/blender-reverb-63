@@ -102,7 +102,46 @@ int main() {
     }
     std::printf("[PASS] Multi-sample-rate (44.1/48/96kHz) x %u presets stability check\n", f6g15::kNumFactoryPresets);
 
-        // 2. Tank RT60 verification (Wet only, Mixer = 10, Decay = 5.5 -> stock 6G15 ~3.2s!)
+        // 1b. Preset levels: stepping through the presets must not jump in volume or clip
+    {
+        const float sr = 48000.0f;
+        const uint32_t N = static_cast<uint32_t>(sr * 4.0f);
+        std::vector<float> in(N, 0.0f), outL(N, 0.0f), outR(N, 0.0f);
+        const float notes[8] = { 164.8f, 196.0f, 220.0f, 246.9f, 293.7f, 329.6f, 392.0f, 440.0f };
+        const uint32_t len = static_cast<uint32_t>(sr * 0.25f);
+        for (uint32_t i = 0; i < N; ++i) { // picked line, peak around -8 dBFS
+            const float t = static_cast<float>(i % len) / sr;
+            for (int h = 1; h <= 10; ++h)
+                in[i] += 0.22f * std::min(1.0f, t / 0.0015f) * std::exp(-t * (5.0f + 1.2f * h))
+                       * std::sin(2.0f * 3.14159265f * notes[(i / len) % 8] * h * t) / h;
+        }
+        const float ref = computeRms(in, N / 4, N);
+        int bad = 0;
+        for (const auto& pr : f6g15::kFactoryPresets) {
+            f6g15::Reverb6G15Engine::Params ep;
+            ep.inputGainDb = pr.inputGainDb; ep.dwell = pr.dwell; ep.mixer = pr.mixer; ep.tone = pr.tone;
+            ep.outputGainDb = pr.outputGainDb; ep.decay = pr.decay; ep.tension = pr.tension;
+            ep.tankLength = pr.tankLength; ep.spread = pr.spread; ep.bloom = pr.bloom; ep.drip = pr.drip;
+            ep.tubeType = pr.tubeType; ep.voicing = pr.voicing;
+            f6g15::Reverb6G15Engine eng;
+            eng.prepare(sr);
+            eng.setParams(ep);
+            eng.reset();
+            float a, b, c, d, e;
+            eng.processBlock(in.data(), in.data(), outL.data(), outR.data(), N, a, b, c, d, e);
+            const float gainDb = 20.0f * std::log10(computeRms(outL, N / 4, N) / ref);
+            const float peak = std::max(c, d);
+            std::printf("  %-22s level %+5.1f dB, peak %.2f\n", pr.name, gainDb, peak);
+            if (std::fabs(gainDb) > 2.5f || peak > 0.95f) {
+                std::printf("[FAIL] preset %s is too loud, too quiet or clips\n", pr.name);
+                ++bad;
+            }
+        }
+        failures += bad;
+        if (bad == 0) std::printf("[PASS] Preset levels match\n");
+    }
+
+    // 2. Tank RT60 verification (Wet only, Mixer = 10, Decay = 5.5 -> stock 6G15 ~3.2s!)
     {
         const float sr = 48000.0f;
         const uint32_t N = static_cast<uint32_t>(sr * 7.0f);

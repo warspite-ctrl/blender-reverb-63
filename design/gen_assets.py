@@ -97,6 +97,7 @@ lines += [
     "#define V63_RECT_IN_METER      " + rect(L.IN_METER),
     "#define V63_RECT_OUT_METER     " + rect(L.OUT_METER),
     "#define V63_RECT_CUTOFF        " + rect(L.CUTOFF),
+    "#define V63_RECT_HELP          " + rect(L.HELP_BTN),
     "#define V63_RECT_KICK          " + rect(L.KICK_BTN),
     "#define V63_RECT_TANK          " + rect(L.TANK),
 ]

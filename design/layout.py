@@ -34,6 +34,7 @@ BAR = (0, CAB_H, W, H_COMPACT - CAB_H)
 PRESET_PREV = (18, 312, 26, 26)
 PRESET_DROP = (46, 312, 230, 26)
 PRESET_NEXT = (278, 312, 26, 26)
+HELP_BTN = (852, 5, 24, 24)   # "?" on the dark background, top right beside the cabinet
 PRESET_WELL = (14, 308, 440, 34)
 PRESET_SAVE = (312, 312, 66, 26)
 PRESET_RESET = (382, 312, 68, 26)
@@ -57,19 +58,20 @@ DY = 78  # shift against the old layout
 DRAWER = (20, 328 + DY, 840, 182)
 MOD_KNOB_R = 21
 MOD_KNOBS = [  # name, cx, cy
-    ("DECAY", 92, 378 + DY),
-    ("TENSION", 206, 378 + DY),
+    ("DECAY", 78, 378 + DY),
+    ("TENSION", 158, 378 + DY),
+    ("DRIP", 238, 378 + DY),
     ("SPREAD", 674, 378 + DY),
     ("BLOOM", 788, 378 + DY),
-    ("DRIP", 150, 466 + DY),
 ]
 TANK_LABEL_Y = 352 + DY
 TANK_BTNS = [(302 + i * 70, 366 + DY, 66, 26) for i in range(4)]
-TUBE_LABEL = (346, 448 + DY)
-TUBE_BTNS = [(276, 460 + DY, 68, 26), (348, 460 + DY, 68, 26)]
-VOICE_LABEL = (566, 448 + DY)
-VOICE_BTNS = [(464, 460 + DY, 64, 26), (532, 460 + DY, 68, 26), (604, 460 + DY, 64, 26)]
-KICK_BTN = (714, 456 + DY, 120, 32)
+# second row: three groups centred under the knobs / TANK LENGTH / SPREAD + BLOOM
+TUBE_LABEL = (158, 448 + DY)
+TUBE_BTNS = [(88, 460 + DY, 68, 26), (160, 460 + DY, 68, 26)]
+VOICE_LABEL = (440, 448 + DY)
+VOICE_BTNS = [(338, 460 + DY, 66, 26), (407, 460 + DY, 66, 26), (476, 460 + DY, 66, 26)]
+KICK_BTN = (671, 456 + DY, 120, 32)
 DIVIDER_Y = 424 + DY
 
 TANK = (20, 522 + DY, 840, 90)

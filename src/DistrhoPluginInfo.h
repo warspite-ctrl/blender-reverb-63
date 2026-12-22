@@ -33,6 +33,11 @@
 
 #define DISTRHO_PLUGIN_VST3_CATEGORIES "Fx|Reverb"
 
+// longest reverb tail reported to the host (see cmake/PatchDpfTail.cmake); the engine tops out at 9.5 s RT60
+#define V63_TAIL_SECONDS 10
+
+#define V63_VERSION_STRING "1.1.0" // keep in step with getVersion() and CMakeLists.txt
+
 enum Parameters {
     // Core 6G15 & Studio I/O
     kParamInputGain = 0,

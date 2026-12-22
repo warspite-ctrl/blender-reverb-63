@@ -1,6 +1,6 @@
 # Blender Reverb 63 - SPDX-License-Identifier: GPL-3.0-or-later
 cmake_minimum_required(VERSION 3.16)
-project(BlenderReverb63 VERSION 1.0.2 LANGUAGES C CXX)
+project(BlenderReverb63 VERSION 1.1.0 LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -15,6 +15,7 @@ if(MINGW OR CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
     add_compile_options("-fmacro-prefix-map=${CMAKE_CURRENT_SOURCE_DIR}/=")
 endif()
 
+include(cmake/PatchDpfTail.cmake)
 add_subdirectory(dpf)
 
 # Windows: VST3 + standalone (used for UI screenshots); macOS: VST3 + Audio Unit
@@ -31,6 +32,7 @@ dpf_add_plugin(BlenderReverb63
         src/BlenderReverb63Plugin.cpp
     FILES_UI
         src/BlenderReverb63UI.cpp
+        src/SystemLanguage.cpp
 )
 
 target_include_directories(BlenderReverb63 PUBLIC

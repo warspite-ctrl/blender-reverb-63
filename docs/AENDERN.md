@@ -32,7 +32,8 @@ direkt bearbeiten. Gib ihr am Anfang diese Hinweise mit:
 
 > Das ist ein DPF-Audio-Plugin (C++17, NanoVG-Oberfläche). Der Hall-Algorithmus steht in
 > `src/SpringReverbDSP.hpp`, die Parameter in `src/BlenderReverb63Plugin.cpp` und
-> `src/DistrhoPluginInfo.h`, die Oberfläche in `src/BlenderReverb63UI.cpp`.
+> `src/DistrhoPluginInfo.h`, die Oberfläche in `src/BlenderReverb63UI.cpp`,
+> die Hilfetexte (Deutsch und Englisch) in `src/HelpTexts.hpp`.
 > `src/UiAssets.hpp` und `src/UiLayout.hpp` sind erzeugt: nicht von Hand ändern, sondern
 > `design/layout.py` bzw. die Blender-Skripte in `design/` und dann `design/render_all.sh`.
 > Bauen mit `ninja -C build`. Nach Änderungen am Klang `build/dsp_verify.exe` laufen lassen,

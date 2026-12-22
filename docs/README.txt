@@ -1,4 +1,4 @@
-﻿Blender Reverb 63  -  Version 1.0.2
+﻿Blender Reverb 63  -  Version 1.1.0
 Tube spring reverb for Windows (VST3) and macOS (VST3, AU)
 ==================================================
 (Deutsche Anleitung: LIESMICH.txt)
@@ -31,6 +31,14 @@ macOS 10.15 or later, Apple Silicon and Intel. Download: BlenderReverb63-mac.zip
 The Mac build is made and validated automatically (auval, pluginval) but has not been
 tried on a real Mac by the developer yet. Feedback is welcome:
 https://github.com/warspite-ctrl/blender-reverb-63/issues
+
+
+HELP INSIDE THE PLUGIN
+----------------------
+Rest the mouse on a control for half a second to see a short explanation.
+The "?" at the top right opens the help page (controls, presets, MOD / TANK, tips). There you
+can switch between DEUTSCH and ENGLISH and turn the mouse-over hints off. Close it with x, Esc
+or a click beside the page. The language follows your system until you choose one.
 
 
 CONTROLS
@@ -76,7 +84,8 @@ BLOOM (softer attack, swelling tail), DRIP (amount of surf drip), DRIVER TUBE (6
 6V6 warmer), VOICING (THIN / STOCK / FAT), KICK TANK (crash the springs; clicking the springs
 does the same). BROWN / BLONDE only changes the cabinet colour.
 
-Surf starting point: DWELL 6-8, MIXER 4-6, TONE 6 and up, or the preset "Miserlou '63 Drip".
+Surf starting point: DWELL 5-6, MIXER around 3, TONE around 7, or the presets
+"King of the Surf" and "Miserlou '63 Drip".
 
 
 REQUIREMENTS

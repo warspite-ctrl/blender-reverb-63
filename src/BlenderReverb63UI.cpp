@@ -3,6 +3,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // This program is free software: you can redistribute it and/or modify it under the terms of the
 // GNU General Public License as published by the Free Software Foundation, either version 3 of the
+// License, or (at your option) any later version. See the LICENSE file for details.
+
 // "Blender Reverb 63" GUI.
 // The cabinet, control panel, handle, knobs, jewel lamp and switch are Blender renders
 // (design/make_gui_blender.py), packed into UiAssets.hpp by design/gen_assets.py. Geometry comes from
@@ -11,6 +13,8 @@
 #include "DistrhoUI.hpp"
 #include "NanoVG.hpp"
 #include "Presets.hpp"
+#include "HelpTexts.hpp"
+#include "SystemLanguage.hpp"
 #include "UserPresets.hpp"
 #include "UiAssets.hpp"
 
@@ -131,10 +135,16 @@ public:
 
         initDefaultParams();
         fUser = v63presets::loadAll();
+        fSettings = v63presets::loadSettings();
+        fGerman = fSettings.language.empty() ? v63SystemIsGerman() : fSettings.language == "de";
         if (const char* op = std::getenv("V63_UI_OPEN")) { // development aid for screenshots
             if (std::strcmp(op, "menu") == 0) fPresetMenuOpen = true;
             if (std::strcmp(op, "save") == 0) { fSaveName = "My Preset 1"; fSaveFresh = true; fSaveOpen = true; }
+            if (std::strncmp(op, "help", 4) == 0) { fHelpOpen = true; fHelpTab = std::clamp(std::atoi(op + 4), 0, v63help::kTabCount - 1); }
+            if (std::strncmp(op, "tip", 3) == 0) { fTipId = std::clamp(std::atoi(op + 3), 0, v63help::kTipCount - 1); fTipVisible = true; }
         }
+        if (const char* lg = std::getenv("V63_UI_LANG"))
+            fGerman = (std::strcmp(lg, "de") == 0);
         initLayoutDefs();
         if (const char* ex = std::getenv("V63_UI_EXPANDED"))
             fExpanded = (*ex == '1');
@@ -172,9 +182,11 @@ protected:
 
     void programLoaded(uint32_t index) override {
         if (index < f6g15::kNumFactoryPresets) {
+            // Also called whenever the window opens, before the stored name and values arrive. So the name
+            // must not be written back here: that would replace the one saved with the project.
             fCurrentPreset = static_cast<int>(index);
             applyPresetValuesLocal(fCurrentPreset);
-            setState("preset", presetName(fCurrentPreset).c_str());
+            fResolvePreset = true;
             repaint();
         }
     }
@@ -183,11 +195,18 @@ protected:
     void stateChanged(const char* key, const char* value) override {
         if (std::strcmp(key, "preset") != 0 || value == nullptr)
             return;
+        fStoredName = value;
         fCurrentPreset = findPreset(value);
+        fResolvePreset = true;
         repaint();
     }
 
     void uiIdle() override {
+        if (fResolvePreset) {
+            fResolvePreset = false;
+            resolvePreset();
+        }
+
         const auto now = std::chrono::steady_clock::now();
         const float dt = std::chrono::duration<float>(now - fLastIdleTime).count();
         fLastIdleTime = now;
@@ -239,11 +258,15 @@ protected:
             needRepaint = true;
         }
 
-        // Warm breathing of the jewel lamp when powered on
-        if (fParams[kParamPower] >= 0.5f) {
-            fJewelPulse += step * 2.2f;
-            if (fJewelPulse > kTwoPi) fJewelPulse -= kTwoPi;
-            needRepaint = true;
+        // Mouse-over hint: appears after a short rest, disappears on its own in case the mouse left the window
+        if (fTipId >= 0 && !fTipDone && !fSnapshotMode) {
+            const float rest = std::chrono::duration<float>(now - fTipSince).count();
+            if (!fTipVisible && rest > 0.55f) {
+                fTipVisible = true;
+                needRepaint = true;
+            } else if (fTipVisible && rest > 12.0f) {
+                hideTip();
+            }
         }
 
         if (needRepaint || !fSnapshotDone)
@@ -317,15 +340,21 @@ protected:
             drawSpringTank(pal, powered);
         }
 
-        // 6. Floating value readout for the knob under the mouse
+        drawHelpButton(pal);
+
+        // 6. Floating value readout for the knob under the mouse, and the mouse-over hint
         if (fDraggingKnob >= 0 || fHoveredKnob >= 0)
             drawValueReadout(pal, fDraggingKnob >= 0 ? fDraggingKnob : fHoveredKnob);
+        if (fTipVisible && fTipId >= 0 && !fPresetMenuOpen && !fSaveOpen && !fHelpOpen)
+            drawTip(pal, logicalH);
 
         // 7. Preset menu and save dialog on top of everything
         if (fPresetMenuOpen)
             drawPresetMenu(pal);
         if (fSaveOpen)
             drawSaveDialog(pal);
+        if (fHelpOpen)
+            drawHelpPage(pal, logicalH);
 
         restore();
     }
@@ -368,8 +397,17 @@ protected:
             return false;
         }
 
+        hideTip();
+
         if (ev.button != 1)
             return false;
+
+        // Help page is modal
+        if (fHelpOpen) {
+            clickHelpPage(lx, ly);
+            repaint();
+            return true;
+        }
 
         // Save dialog is modal
         if (fSaveOpen) {
@@ -409,6 +447,13 @@ protected:
             }
             fPresetMenuOpen = false;
             fDeleteArmed = -1;
+            repaint();
+            return true;
+        }
+
+        if (fRectHelp.contains(lx, ly)) {
+            fHelpOpen = true;
+            fHoveredKnob = -1;
             repaint();
             return true;
         }
@@ -565,6 +610,12 @@ protected:
             return true;
         }
 
+        if (fHelpOpen) {
+            repaint(); // hover effects of the buttons on the page
+            return true;
+        }
+        updateTip(lx, ly);
+
         int hovered = -1;
         for (int i = 0; i < static_cast<int>(fKnobs.size()); ++i) {
             const auto& k = fKnobs[i];
@@ -591,7 +642,8 @@ protected:
         const float lx = (static_cast<float>(ev.pos.getX()) - fDrawOffX) / fDrawScale;
         const float ly = (static_cast<float>(ev.pos.getY()) - fDrawOffY) / fDrawScale;
 
-        if (fSaveOpen)
+        hideTip();
+        if (fSaveOpen || fHelpOpen)
             return true;
         if (fPresetMenuOpen) {
             const int maxScroll = std::max(0, static_cast<int>(fUser.size()) - kMenuRows);
@@ -624,6 +676,11 @@ protected:
     // Text entry for the save dialog. In REAPER the plugin only gets the keys when the FX window has
     // keyboard focus (or "Send all keyboard input to plug-in" is on); otherwise the suggested name is used.
     bool onKeyboard(const KeyboardEvent& ev) override {
+        if (fHelpOpen && ev.press && ev.key == DGL_NAMESPACE::kKeyEscape) {
+            fHelpOpen = false;
+            repaint();
+            return true;
+        }
         if (!fSaveOpen || !ev.press)
             return false;
         if (ev.key == DGL_NAMESPACE::kKeyEnter) {
@@ -688,8 +745,8 @@ private:
         fParams[kParamDecay]      = 5.5f;
         fParams[kParamTension]    = 5.0f;
         fParams[kParamTankLength] = static_cast<float>(kTank6G15);
-        fParams[kParamSpread]     = 3.5f;
-        fParams[kParamBloom]      = 2.0f;
+        fParams[kParamSpread]     = f6g15::kFactoryPresets[0].spread;
+        fParams[kParamBloom]      = f6g15::kFactoryPresets[0].bloom;
         fParams[kParamDrip]       = 6.0f;
         fParams[kParamTubeType]   = static_cast<float>(kTube6K6);
         fParams[kParamVoicing]    = static_cast<float>(kVoicingStock);
@@ -706,8 +763,8 @@ private:
 
             { kParamDecay,      "DECAY",   kDecayX,   kDecayY,   kModKnobR, 0.0f, 10.0f, 5.5f, kKnobMod, true },
             { kParamTension,    "TENSION", kTensionX, kTensionY, kModKnobR, 0.0f, 10.0f, 5.0f, kKnobMod, true },
-            { kParamSpread,     "SPREAD",  kSpreadX,  kSpreadY,  kModKnobR, 0.0f, 10.0f, 3.5f, kKnobMod, true },
-            { kParamBloom,      "BLOOM",   kBloomX,   kBloomY,   kModKnobR, 0.0f, 10.0f, 2.0f, kKnobMod, true },
+            { kParamSpread,     "SPREAD",  kSpreadX,  kSpreadY,  kModKnobR, 0.0f, 10.0f, f6g15::kFactoryPresets[0].spread, kKnobMod, true },
+            { kParamBloom,      "BLOOM",   kBloomX,   kBloomY,   kModKnobR, 0.0f, 10.0f, f6g15::kFactoryPresets[0].bloom, kKnobMod, true },
             { kParamDrip,       "DRIP",    kDripX,    kDripY,    kModKnobR, 0.0f, 10.0f, 6.0f, kKnobMod, true }
         }};
 
@@ -738,6 +795,82 @@ private:
         fRectVoiceBtns[2] = V63_RECT_VOICE_BTN2;
         fRectKickBtn      = V63_RECT_KICK;
         fRectSpringWindow = V63_RECT_TANK;
+        fRectHelp         = V63_RECT_HELP;
+        initTips();
+    }
+
+    // -------------------------------------------------------------------------
+    // Mouse-over hints
+    // -------------------------------------------------------------------------
+    void initTips() noexcept {
+        using namespace v63help;
+        auto knob = [this](int tip, uint32_t param) {
+            for (const auto& k : fKnobs)
+                if (k.paramId == param) {
+                    const float r = k.radius + 8.0f;
+                    // the printed name under the knob stays visible
+                    fTipRect[tip] = { k.cx - r, k.cy - r, 2.0f * r, 2.0f * r + (k.kind == kKnobGain ? 0.0f : 15.0f) };
+                }
+        };
+        knob(kTipInput, kParamInputGain);
+        knob(kTipOutput, kParamOutputGain);
+        knob(kTipDwell, kParamDwell);
+        knob(kTipMixer, kParamMixer);
+        knob(kTipTone, kParamTone);
+        knob(kTipDecay, kParamDecay);
+        knob(kTipTension, kParamTension);
+        knob(kTipDrip, kParamDrip);
+        knob(kTipSpread, kParamSpread);
+        knob(kTipBloom, kParamBloom);
+        fTipRect[kTipPower]     = fRectPower;
+        fTipRect[kTipFuse]      = { (kPowerX + kJewelX) * 0.5f - 14.0f, kJewelY - 18.0f, 28.0f, 36.0f };
+        fTipRect[kTipInMeter]   = fRectInMeter;
+        fTipRect[kTipOutMeter]  = fRectOutMeter;
+        fTipRect[kTipCutOff]    = fRectCutOff;
+        fTipRect[kTipPrev]      = fRectPresetPrev;
+        fTipRect[kTipPreset]    = fRectPresetDrop;
+        fTipRect[kTipNext]      = fRectPresetNext;
+        fTipRect[kTipSave]      = fRectPresetSave;
+        fTipRect[kTipReset]     = fRectPresetReset;
+        fTipRect[kTipBrown]     = fRectThemeBrown;
+        fTipRect[kTipBlonde]    = fRectThemeBlonde;
+        fTipRect[kTipDrawer]    = fRectDrawerToggle;
+        fTipRect[kTipHelp]      = fRectHelp;
+        for (int i = 0; i < 4; ++i) fTipRect[kTipTank6G15 + i] = fRectTankBtns[i];
+        for (int i = 0; i < 2; ++i) fTipRect[kTip6K6 + i] = fRectTubeBtns[i];
+        for (int i = 0; i < 3; ++i) fTipRect[kTipThin + i] = fRectVoiceBtns[i];
+        fTipRect[kTipKick]      = fRectKickBtn;
+        fTipRect[kTipSprings]   = fRectSpringWindow;
+    }
+
+    int tipAt(float lx, float ly) const noexcept {
+        if (fRectJewel.contains(lx, ly))
+            return v63help::kTipPower; // the lamp works like the switch
+        const int n = fExpanded ? static_cast<int>(v63help::kTipCount) : static_cast<int>(v63help::kTipDecay);
+        for (int i = 0; i < n; ++i)
+            if (fTipRect[i].contains(lx, ly))
+                return i;
+        return -1;
+    }
+
+    void updateTip(float lx, float ly) {
+        const int id = (fSettings.tips && !fPresetMenuOpen && !fSaveOpen) ? tipAt(lx, ly) : -1;
+        if (id == fTipId)
+            return;
+        if (fTipVisible)
+            repaint();
+        fTipId = id;
+        fTipVisible = false;
+        fTipDone = false;
+        fTipSince = std::chrono::steady_clock::now();
+    }
+
+    // gone until the mouse reaches another control
+    void hideTip() {
+        if (fTipVisible)
+            repaint();
+        fTipVisible = false;
+        fTipDone = true;
     }
 
     // Two columns: factory presets left, your own presets right (scrolls with the mouse wheel).
@@ -828,7 +961,30 @@ private:
 
     // true when a control was moved away from the selected preset (shown as '*' after the name)
     bool presetModified() const noexcept {
-        const f6g15::Preset* p = presetAt(fCurrentPreset);
+        return differsFrom(fCurrentPreset);
+    }
+
+    // Host-side changes (project loaded, program picked in the host): show the preset that matches the values.
+    void resolvePreset() {
+        if (presetModified()) {
+            for (int i = 0; i < numPresets(); ++i)
+                if (!differsFrom(i)) {
+                    fCurrentPreset = i;
+                    break;
+                }
+        }
+        if (fCurrentPreset >= 0 && !presetModified() && presetName(fCurrentPreset) != fStoredName)
+            storePresetName();
+        repaint();
+    }
+
+    void storePresetName() {
+        fStoredName = presetName(fCurrentPreset);
+        setState("preset", fStoredName.c_str());
+    }
+
+    bool differsFrom(int idx) const noexcept {
+        const f6g15::Preset* p = presetAt(idx);
         if (p == nullptr)
             return false;
         const f6g15::Preset c = currentValues();
@@ -871,7 +1027,7 @@ private:
         fSaveOpen = false;
         fUser = v63presets::loadAll();
         fCurrentPreset = findPreset(name);
-        setState("preset", name.c_str());
+        storePresetName();
         repaint();
     }
 
@@ -927,7 +1083,7 @@ private:
             return;
         fCurrentPreset = idx;
         fDeleteArmed = -1;
-        setState("preset", presetName(idx).c_str());
+        storePresetName();
         applyPresetValuesLocal(idx);
         const uint32_t ids[] = {
             kParamInputGain, kParamDwell, kParamMixer, kParamTone, kParamOutputGain,
@@ -990,12 +1146,11 @@ private:
     void drawJewelGlow(bool powered) {
         if (!powered)
             return;
-        // slow breathing of the lamp on top of the lit render
-        const float pulse = 0.5f + 0.5f * std::sin(fJewelPulse);
+        // steady glow on top of the lit render (no animation: an idle window then costs no redraws)
         beginPath();
         circle(kJewelX, kJewelY, 22.0f);
         fillPaint(radialGradient(kJewelX, kJewelY, 9.0f, 22.0f,
-                                 Color(255, 90, 40, (4.0f + 9.0f * pulse) / 255.0f),
+                                 Color(255, 90, 40, 8.0f / 255.0f),
                                  Color(255, 70, 30, 0.000f)));
         fill();
     }
@@ -1323,9 +1478,10 @@ private:
         drawSpring(kSpringY0, 0.0f, 58);
         drawSpring(kSpringY1, 2.1f, 68);
 
-        label(r.x + r.w * 0.5f, r.y + r.h - 9.0f,
-              "CLICK THE SPRINGS TO KICK THE TANK", 10.0f,
-              fHoveringSprings ? Color(30, 20, 14, 0.902f) : Color(40, 44, 50, 0.588f), ALIGN_CENTER | ALIGN_MIDDLE, 1.8f);
+        // printed on the clear steel between the two springs
+        label(r.x + r.w * 0.5f, (kSpringY0 + kSpringY1) * 0.5f + 0.5f,
+              "CLICK THE SPRINGS TO KICK THE TANK", 11.0f,
+              fHoveringSprings ? Color(20, 12, 8) : Color(26, 28, 32, 0.9f), ALIGN_CENTER | ALIGN_MIDDLE, 1.8f);
         if (fHoveringSprings) {
             beginPath();
             roundedRect(r.x + 1.0f, r.y + 1.0f, r.w - 2.0f, r.h - 2.0f, 7.0f);
@@ -1333,6 +1489,158 @@ private:
             strokeWidth(1.5f);
             stroke();
         }
+    }
+
+    // -------------------------------------------------------------------------
+    // Help
+    // -------------------------------------------------------------------------
+
+    // Wrapped text; returns its height. With draw = false it only measures.
+    float paragraph(float x, float y, float w, const char* txt, float size, Color c, bool draw = true) {
+        fontFaceId(fFont);
+        fontSize(size);
+        textAlign(ALIGN_LEFT | ALIGN_TOP);
+        textLetterSpacing(0.25f);
+        textLineHeight(1.0f);
+        float b[4] = { 0.0f, 0.0f, 0.0f, 0.0f };
+        textBoxBounds(x, y, w, txt, nullptr, b);
+        if (draw) {
+            fillColor(c);
+            textBox(x, y, w, txt, nullptr);
+        }
+        textLetterSpacing(0.0f);
+        return b[3] - b[1];
+    }
+
+    void drawHelpButton(const ThemePalette& pal) {
+        const Rect& r = fRectHelp;
+        const bool hot = r.contains(fMouseX, fMouseY) || fHelpOpen;
+        const float cx = r.x + r.w * 0.5f, cy = r.y + r.h * 0.5f;
+        beginPath();
+        circle(cx, cy, r.w * 0.5f - 1.0f);
+        fillColor(hot ? pal.accent : Color(18, 16, 15));
+        fill();
+        strokeColor(pal.accent);
+        strokeWidth(1.2f);
+        stroke();
+        label(cx, cy + 0.5f, "?", 15.0f, hot ? Color(24, 16, 12) : pal.accent, ALIGN_CENTER | ALIGN_MIDDLE, 0.0f);
+    }
+
+    void drawTip(const ThemePalette& pal, float logicalH) {
+        const Rect& t = fTipRect[fTipId];
+        const v63help::Tip& tip = v63help::kTips[fTipId];
+        const char* const txt = tip.text.get(fGerman);
+        const float w = 262.0f, pad = 11.0f, kTipFont = 16.0f;
+        const float textH = paragraph(0.0f, 0.0f, w - 2.0f * pad, txt, kTipFont, pal.silk, false);
+        const float h = pad + 20.0f + textH + pad - 1.0f;
+        const float x = clampf(t.x + t.w * 0.5f - w * 0.5f, 6.0f, kBaseW - w - 6.0f);
+        float y = t.y + t.h + 6.0f;
+        if (y + h > logicalH - 4.0f)
+            y = t.y - 6.0f - h;
+
+        beginPath();
+        roundedRect(x + 2.0f, y + 3.0f, w, h, 5.0f);
+        fillColor(Color(0, 0, 0, 0.45f));
+        fill();
+        beginPath();
+        roundedRect(x, y, w, h, 5.0f);
+        fillColor(Color(20, 18, 16, 0.97f));
+        fill();
+        strokeColor(pal.accent);
+        strokeWidth(1.0f);
+        stroke();
+        label(x + pad, y + pad + 5.0f, tip.title, 14.5f, pal.accent, ALIGN_LEFT | ALIGN_MIDDLE, 1.3f);
+        paragraph(x + pad, y + pad + 19.0f, w - 2.0f * pad, txt, kTipFont, Color(240, 232, 216));
+    }
+
+    Rect helpRect() const noexcept {
+        const float h = 376.0f;
+        return { 30.0f, ((fExpanded ? kExpandedH : kCompactH) - h) * 0.5f, kBaseW - 60.0f, h };
+    }
+    Rect helpTab(int i) const noexcept {
+        const Rect p = helpRect();
+        return { p.x + 16.0f + static_cast<float>(i) * 134.0f, p.y + 12.0f, 128.0f, 26.0f };
+    }
+    Rect helpClose() const noexcept {
+        const Rect p = helpRect();
+        return { p.x + p.w - 42.0f, p.y + 12.0f, 26.0f, 26.0f };
+    }
+    Rect helpFooter(int i) const noexcept { // 0 = Deutsch, 1 = English, 2 = hints on/off
+        const Rect p = helpRect();
+        const float x[3] = { 16.0f, 104.0f, 206.0f };
+        const float w[3] = { 84.0f, 84.0f, 196.0f };
+        return { p.x + x[i], p.y + p.h - 38.0f, w[i], 26.0f };
+    }
+
+    void clickHelpPage(float lx, float ly) {
+        if (helpClose().contains(lx, ly) || !helpRect().contains(lx, ly)) {
+            fHelpOpen = false;
+            return;
+        }
+        for (int i = 0; i < v63help::kTabCount; ++i)
+            if (helpTab(i).contains(lx, ly))
+                fHelpTab = i;
+        for (int i = 0; i < 2; ++i)
+            if (helpFooter(i).contains(lx, ly)) {
+                fGerman = (i == 0);
+                fSettings.language = fGerman ? "de" : "en";
+                v63presets::saveSettings(fSettings);
+            }
+        if (helpFooter(2).contains(lx, ly)) {
+            fSettings.tips = !fSettings.tips;
+            v63presets::saveSettings(fSettings);
+        }
+    }
+
+    void drawHelpPage(const ThemePalette& pal, float logicalH) {
+        beginPath();
+        rect(0.0f, 0.0f, kBaseW, logicalH);
+        fillColor(Color(0, 0, 0, 0.55f));
+        fill();
+
+        const Rect p = helpRect();
+        beginPath();
+        roundedRect(p.x, p.y, p.w, p.h, 7.0f);
+        fillColor(Color(20, 18, 16, 0.985f));
+        fill();
+        strokeColor(pal.accent);
+        strokeWidth(1.2f);
+        stroke();
+
+        for (int i = 0; i < v63help::kTabCount; ++i)
+            drawButton(pal, helpTab(i), v63help::kTabs[i].get(fGerman), i == fHelpTab, 13.0f);
+
+        const Rect x = helpClose();
+        drawButton(pal, x, "", false);
+        const float cx = x.x + x.w * 0.5f, cy = x.y + x.h * 0.5f;
+        beginPath();
+        moveTo(cx - 5.0f, cy - 5.0f); lineTo(cx + 5.0f, cy + 5.0f);
+        moveTo(cx + 5.0f, cy - 5.0f); lineTo(cx - 5.0f, cy + 5.0f);
+        strokeColor(x.contains(fMouseX, fMouseY) ? pal.accent : pal.silk);
+        strokeWidth(1.8f);
+        stroke();
+
+        const float colW = (p.w - 32.0f - 32.0f) * 0.5f;
+        float y[2] = { p.y + 52.0f, p.y + 52.0f };
+        for (const auto& e : v63help::kEntries) {
+            if (e.tab != fHelpTab)
+                continue;
+            const float ex = p.x + 18.0f + static_cast<float>(e.column) * (colW + 32.0f);
+            float& ey = y[e.column];
+            label(ex, ey + 8.0f, e.title.get(fGerman), 15.0f, pal.accent, ALIGN_LEFT | ALIGN_MIDDLE, 1.3f);
+            ey += 19.0f + paragraph(ex, ey + 19.0f, colW, e.text.get(fGerman), 16.5f, Color(236, 229, 214)) + 10.0f;
+        }
+        if (fSnapshotMode && std::max(y[0], y[1]) - 10.0f > p.y + p.h - 46.0f)
+            d_stderr("help tab %d (%s) is too long: %.0f px over", fHelpTab, fGerman ? "de" : "en",
+                     std::max(y[0], y[1]) - 10.0f - (p.y + p.h - 46.0f));
+
+        drawButton(pal, helpFooter(0), "DEUTSCH", fGerman);
+        drawButton(pal, helpFooter(1), "ENGLISH", !fGerman);
+        drawButton(pal, helpFooter(2),
+                   fSettings.tips ? (fGerman ? "MOUSEOVER-HILFE: AN" : "MOUSE-OVER HINTS: ON")
+                                  : (fGerman ? "MOUSEOVER-HILFE: AUS" : "MOUSE-OVER HINTS: OFF"), fSettings.tips);
+        label(p.x + p.w - 18.0f, p.y + p.h - 25.0f, "BLENDER REVERB 63   " V63_VERSION_STRING, 11.5f, pal.silkDim,
+              ALIGN_RIGHT | ALIGN_MIDDLE, 1.0f);
     }
 
     void drawPresetMenu(const ThemePalette& pal) {
@@ -1504,6 +1812,8 @@ private:
     Rect fRectTubeBtns[2];
     Rect fRectVoiceBtns[3];
     Rect fRectKickBtn, fRectSpringWindow;
+    Rect fRectHelp;
+    Rect fTipRect[v63help::kTipCount];
 
     int fFont = -1;
     int fFontFallback = -1;
@@ -1521,6 +1831,18 @@ private:
     int fUserScroll = 0;
     int fDeleteArmed = -1;
     bool fSaveOpen = false;
+    std::string fStoredName = f6g15::kFactoryPresets[0].name; // as saved with the project
+    bool fResolvePreset = false;
+
+    // help
+    v63presets::Settings fSettings;
+    bool fGerman = false;
+    bool fHelpOpen = false;
+    int fHelpTab = 0;
+    int fTipId = -1;
+    bool fTipVisible = false;
+    bool fTipDone = false;
+    std::chrono::steady_clock::time_point fTipSince = std::chrono::steady_clock::now();
     bool fSaveFresh = false;
     bool fSaveError = false;
     std::string fSaveName;
@@ -1541,8 +1863,8 @@ private:
     float fSpringEnergy = 0.0f;
     float fKickAnim = 0.0f;
     float fAnimPhase = 0.0f;
-    float fJewelPulse = 0.0f;
 
+    const bool fSnapshotMode = std::getenv("V63_UI_SNAPSHOT") != nullptr;
     bool fSnapshotDone = false;
     int fSnapshotFrames = 0;
 

@@ -19,11 +19,11 @@ constexpr float kSweepStartDeg = 135.0f, kSweepDeg = 270.0f;  // flat knobs (scr
 constexpr float kIoKnobR = 16.0f, kInX = 40.0f, kInY = 370.0f, kOutX = 840.0f, kOutY = 370.0f;
 constexpr float kInLabelX = 64.0f, kOutLabelX = 816.0f, kIoLabelY0 = 362.0f, kIoLabelY1 = 380.0f;
 constexpr float kModKnobR = 21.0f;
-constexpr float kDecayX = 92.0f, kDecayY = 456.0f;
-constexpr float kTensionX = 206.0f, kTensionY = 456.0f;
+constexpr float kDecayX = 78.0f, kDecayY = 456.0f;
+constexpr float kTensionX = 158.0f, kTensionY = 456.0f;
+constexpr float kDripX = 238.0f, kDripY = 456.0f;
 constexpr float kSpreadX = 674.0f, kSpreadY = 456.0f;
 constexpr float kBloomX = 788.0f, kBloomY = 456.0f;
-constexpr float kDripX = 150.0f, kDripY = 544.0f;
 #define V63_RECT_PRESET_PREV   Rect{ 18.0f, 312.0f, 26.0f, 26.0f }
 #define V63_RECT_PRESET_DROP   Rect{ 46.0f, 312.0f, 230.0f, 26.0f }
 #define V63_RECT_PRESET_NEXT   Rect{ 278.0f, 312.0f, 26.0f, 26.0f }
@@ -35,17 +35,18 @@ constexpr float kDripX = 150.0f, kDripY = 544.0f;
 #define V63_RECT_IN_METER      Rect{ 150.0f, 360.0f, 200.0f, 20.0f }
 #define V63_RECT_OUT_METER     Rect{ 530.0f, 360.0f, 200.0f, 20.0f }
 #define V63_RECT_CUTOFF        Rect{ 386.0f, 354.0f, 112.0f, 32.0f }
-#define V63_RECT_KICK          Rect{ 714.0f, 534.0f, 120.0f, 32.0f }
+#define V63_RECT_HELP          Rect{ 852.0f, 5.0f, 24.0f, 24.0f }
+#define V63_RECT_KICK          Rect{ 671.0f, 534.0f, 120.0f, 32.0f }
 #define V63_RECT_TANK          Rect{ 20.0f, 600.0f, 840.0f, 90.0f }
 #define V63_RECT_TANK_BTN0     Rect{ 302.0f, 444.0f, 66.0f, 26.0f }
 #define V63_RECT_TANK_BTN1     Rect{ 372.0f, 444.0f, 66.0f, 26.0f }
 #define V63_RECT_TANK_BTN2     Rect{ 442.0f, 444.0f, 66.0f, 26.0f }
 #define V63_RECT_TANK_BTN3     Rect{ 512.0f, 444.0f, 66.0f, 26.0f }
-#define V63_RECT_TUBE_BTN0     Rect{ 276.0f, 538.0f, 68.0f, 26.0f }
-#define V63_RECT_TUBE_BTN1     Rect{ 348.0f, 538.0f, 68.0f, 26.0f }
-#define V63_RECT_VOICE_BTN0    Rect{ 464.0f, 538.0f, 64.0f, 26.0f }
-#define V63_RECT_VOICE_BTN1    Rect{ 532.0f, 538.0f, 68.0f, 26.0f }
-#define V63_RECT_VOICE_BTN2    Rect{ 604.0f, 538.0f, 64.0f, 26.0f }
+#define V63_RECT_TUBE_BTN0     Rect{ 88.0f, 538.0f, 68.0f, 26.0f }
+#define V63_RECT_TUBE_BTN1     Rect{ 160.0f, 538.0f, 68.0f, 26.0f }
+#define V63_RECT_VOICE_BTN0    Rect{ 338.0f, 538.0f, 66.0f, 26.0f }
+#define V63_RECT_VOICE_BTN1    Rect{ 407.0f, 538.0f, 66.0f, 26.0f }
+#define V63_RECT_VOICE_BTN2    Rect{ 476.0f, 538.0f, 66.0f, 26.0f }
 constexpr float kSpringY0 = 626.0f, kSpringY1 = 656.0f, kSpringX0 = 88.0f, kSpringX1 = 792.0f;
 constexpr float kTankLabelY = 430.0f;
 

@@ -167,6 +167,35 @@ inline bool save(const std::string& name, const f6g15::Preset& p) {
     return static_cast<bool>(f);
 }
 
+// Interface settings shared by all instances: help language and mouse-over hints.
+struct Settings {
+    std::string language; // "de", "en" or empty = follow the system
+    bool tips = true;
+};
+
+inline fs::path settingsFile() {
+    return presetDir().parent_path() / "settings.txt";
+}
+
+inline Settings loadSettings() {
+    Settings st;
+    std::ifstream f(settingsFile(), std::ios::binary);
+    std::string line;
+    while (std::getline(f, line)) {
+        if (line == "language=de") st.language = "de";
+        else if (line == "language=en") st.language = "en";
+        else if (line == "tips=0") st.tips = false;
+    }
+    return st;
+}
+
+inline void saveSettings(const Settings& st) {
+    std::error_code ec;
+    fs::create_directories(settingsFile().parent_path(), ec);
+    std::ofstream f(settingsFile(), std::ios::binary | std::ios::trunc);
+    f << "language=" << st.language << "\n" << "tips=" << (st.tips ? 1 : 0) << "\n";
+}
+
 inline bool remove(const std::string& name) {
     std::error_code ec;
     return fs::remove(fileFor(name), ec);

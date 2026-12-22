@@ -1,4 +1,4 @@
-﻿Blender Reverb 63  -  Version 1.0.2
+﻿Blender Reverb 63  -  Version 1.1.0
 Röhren-Federhall für Windows (VST3) und Mac (VST3, AU)
 ==================================================
 
@@ -47,6 +47,19 @@ Läuft ab macOS 10.15 auf Apple-Silicon- und Intel-Macs. Download: BlenderReverb
 Hinweis: Die Mac-Version wird automatisch gebaut und geprüft (auval, pluginval). Auf einem
 echten Mac wurde sie vom Entwickler bisher nicht ausprobiert. Rückmeldungen sind willkommen:
 https://github.com/warspite-ctrl/blender-reverb-63/issues
+
+
+HILFE IM PLUGIN
+---------------
+Mauszeiger auf einem Bedienelement stehen lassen
+    Nach einer halben Sekunde erscheint eine kurze Erklärung. Beim Drehen, Klicken oder
+    Weiterbewegen verschwindet sie wieder.
+
+? (oben rechts)
+    Öffnet die Hilfeseite: Bedienung, Presets, MOD / TANK und Tipps. Unten auf der Seite
+    kann man zwischen DEUTSCH und ENGLISH wechseln und die Mouseover-Hilfe abschalten.
+    Schließen mit x, Esc oder einem Klick neben die Seite. Beim ersten Start richtet sich
+    die Sprache nach dem System, danach merkt sich das Plugin die Auswahl.
 
 
 DIE BEDIENELEMENTE AM GERÄT
@@ -152,9 +165,9 @@ BROWN / BLONDE wählt die Farbe des Gehäuses, am Klang ändert das nichts.
 
 SURF-EINSTELLUNG ZUM START
 --------------------------
-DWELL 6 bis 8, MIXER 4 bis 6, TONE ab 6. Dann nach Gehör nachregeln.
+DWELL 5 bis 6, MIXER um 3, TONE um 7. Dann nach Gehör nachregeln.
 Verschwimmen die Akkorde, MIXER etwas zurücknehmen.
-Ein guter Startpunkt ist auch das Preset "Miserlou '63 Drip".
+Gute Startpunkte sind auch die Presets "King of the Surf" und "Miserlou '63 Drip".
 
 
 SYSTEMVORAUSSETZUNGEN

@@ -9,6 +9,9 @@ units: the early-sixties surf sound, with a photoreal amp-style interface render
 - Physical dual-spring tank model with 6K6 / 6V6 driver tube, four tank types, drip, bloom, stereo spread
 - 12 factory presets plus your own presets (SAVE / RESET / delete)
 - Brown or blonde cabinet, resizable window
+- Built-in help: mouse-over hints and a "?" page, in English and German
+
+![The help page behind the "?" button](docs/screenshot-help.png)
 
 **Download (always the latest version):** [Windows](https://github.com/warspite-ctrl/blender-reverb-63/releases/latest/download/BlenderReverb63-win64.zip) · [Mac](https://github.com/warspite-ctrl/blender-reverb-63/releases/latest/download/BlenderReverb63-mac.zip) (VST3 + AU, Apple Silicon and Intel). All versions are on the [Releases](../../releases) page. The manual is in
 [docs/README.txt](docs/README.txt) (English) and [docs/LIESMICH.txt](docs/LIESMICH.txt) (Deutsch).
@@ -57,7 +60,9 @@ cmake --build build -j
 | `src/BlenderReverb63Plugin.cpp` | plugin parameters, factory programs, audio callback |
 | `src/BlenderReverb63UI.cpp` | the interface (NanoVG drawing, mouse and keyboard, preset menu) |
 | `src/Presets.hpp` | the 12 factory presets |
-| `src/UserPresets.hpp` | reading and writing user preset files |
+| `src/UserPresets.hpp` | reading and writing user preset files and the help settings |
+| `src/HelpTexts.hpp` | mouse-over hints and help page, English and German |
+| `cmake/PatchDpfTail.cmake` | small DPF patch at configure time: reports the reverb tail to the host |
 | `src/UiAssets.hpp`, `src/UiLayout.hpp` | **generated** artwork and positions; do not edit by hand |
 | `design/` | Blender scripts that render the artwork, and `layout.py`, the single source of all positions |
 | `dpf/` | [DISTRHO Plugin Framework](https://github.com/DISTRHO/DPF) (git submodule, ISC licence) |

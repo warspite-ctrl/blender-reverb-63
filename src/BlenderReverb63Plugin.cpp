@@ -32,8 +32,8 @@ protected:
     }
     const char* getMaker() const override { return DISTRHO_PLUGIN_BRAND; }
     const char* getHomePage() const override { return "https://vintage63.audio"; }
-    const char* getLicense() const override { return "ISC"; }
-    uint32_t getVersion() const override { return d_version(1, 0, 2); }
+    const char* getLicense() const override { return "GPL-3.0-or-later"; }
+    uint32_t getVersion() const override { return d_version(1, 1, 0); }
 
     void initAudioPort(bool input, uint32_t index, AudioPort& port) override {
         port.groupId = kPortGroupStereo;
@@ -134,14 +134,14 @@ protected:
             parameter.symbol = "spread";
             parameter.ranges.min = 0.0f;
             parameter.ranges.max = 10.0f;
-            parameter.ranges.def = 3.5f;
+            parameter.ranges.def = f6g15::kFactoryPresets[0].spread;
             break;
         case kParamBloom:
             parameter.name = "Bloom";
             parameter.symbol = "bloom";
             parameter.ranges.min = 0.0f;
             parameter.ranges.max = 10.0f;
-            parameter.ranges.def = 2.0f;
+            parameter.ranges.def = f6g15::kFactoryPresets[0].bloom;
             break;
         case kParamDrip:
             parameter.name = "Drip";
@@ -371,8 +371,8 @@ private:
         fParams[kParamDecay]      = 5.5f;
         fParams[kParamTension]    = 5.0f;
         fParams[kParamTankLength] = static_cast<float>(kTank6G15);
-        fParams[kParamSpread]     = 3.5f;
-        fParams[kParamBloom]      = 2.0f;
+        fParams[kParamSpread]     = f6g15::kFactoryPresets[0].spread; // same as the preset shown first
+        fParams[kParamBloom]      = f6g15::kFactoryPresets[0].bloom;
         fParams[kParamDrip]       = 6.0f;
         fParams[kParamTubeType]   = static_cast<float>(kTube6K6);
         fParams[kParamVoicing]    = static_cast<float>(kVoicingStock);
