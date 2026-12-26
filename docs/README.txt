@@ -1,4 +1,4 @@
-﻿Blender Reverb 63  -  Version 1.1.0
+﻿Blender Reverb 63  -  Version 1.1.1
 Tube spring reverb for Windows (VST3) and macOS (VST3, AU)
 ==================================================
 (Deutsche Anleitung: LIESMICH.txt)

@@ -43,9 +43,9 @@ If you cloned without `--recursive`, run `git submodule update --init --recursiv
 
 ### macOS
 
-The Mac version (VST3 + AU, universal) is built by GitHub Actions, see
-[.github/workflows/build-mac.yml](.github/workflows/build-mac.yml): it also runs the DSP checks,
-Apple's `auval` and `pluginval`. Locally on a Mac:
+Both versions are built by GitHub Actions, see [.github/workflows/build.yml](.github/workflows/build.yml): it also
+runs the DSP checks, `pluginval`, Apple's `auval` and a test that behaves like Ardour and Harrison Mixbus. When the
+version number is new and all tests pass, it publishes a release (notes from `CHANGELOG.md`). Locally on a Mac:
 
 ```sh
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_OSX_ARCHITECTURES="arm64;x86_64"

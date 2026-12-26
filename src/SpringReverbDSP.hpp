@@ -29,6 +29,12 @@ inline float clampf(float x, float lo, float hi) noexcept {
     return x < lo ? lo : (x > hi ? hi : x);
 }
 
+// A broken sample from the plugin in front (not a number, or absurdly loud) must never get into the springs:
+// they would keep it for ever and the reverb would stay silent until it is loaded again.
+inline float safeInput(float x) noexcept {
+    return std::isfinite(x) ? clampf(x, -64.0f, 64.0f) : 0.0f;
+}
+
 inline float dbToGain(float dB) noexcept {
     return std::pow(10.0f, dB * 0.05f);
 }
@@ -742,10 +748,11 @@ public:
 
         float pInL = 0.0f, pInR = 0.0f;
         float pOutL = 0.0f, pOutR = 0.0f;
+        bool broken = false;
 
         for (uint32_t i = 0; i < frames; ++i) {
-            const float rawL = inL[i];
-            const float rawR = inR ? inR[i] : rawL;
+            const float rawL = safeInput(inL[i]);
+            const float rawR = inR ? safeInput(inR[i]) : rawL;
 
             const float inGain = inGainSm.next();
             const float outGain = outGainSm.next();
@@ -897,12 +904,21 @@ public:
             if (std::fabs(finalL) > 1.5f) finalL = 2.0f * fastTanh(finalL * 0.5f);
             if (std::fabs(finalR) > 1.5f) finalR = 2.0f * fastTanh(finalR * 0.5f);
 
+            // last line of defence: never pass a broken value on, and start afresh below
+            if (!std::isfinite(finalL) || !std::isfinite(finalR)) {
+                finalL = finalR = 0.0f;
+                broken = true;
+            }
+
             outL[i] = finalL;
             outR[i] = finalR;
 
             pOutL = std::max(pOutL, std::fabs(finalL));
             pOutR = std::max(pOutR, std::fabs(finalR));
         }
+
+        if (broken)
+            reset();
 
         peakInL = pInL;
         peakInR = pInR;

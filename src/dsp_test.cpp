@@ -11,6 +11,7 @@
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
+#include <limits>
 #include <vector>
 
 static bool checkFinite(const std::vector<float>& v, const char* label) {
@@ -266,6 +267,26 @@ int main() {
         std::printf("  Bypass max error = %.6f\n", err);
         if (err > 1e-3f) {
             std::printf("[FAIL] Power OFF bypass mismatch\n");
+            ++failures;
+        }
+    }
+
+    // broken samples at the input must neither come out nor silence the reverb
+    for (const float bad : { std::numeric_limits<float>::quiet_NaN(), std::numeric_limits<float>::infinity(), 1.0e30f }) {
+        f6g15::Reverb6G15Engine eng;
+        eng.prepare(48000.0);
+        eng.setParams(f6g15::Reverb6G15Engine::Params());
+        eng.reset();
+        const uint32_t N = 96000;
+        std::vector<float> in(N), outL(N), outR(N);
+        for (uint32_t i = 0; i < N; ++i) in[i] = 0.2f * std::sin(0.05f * static_cast<float>(i));
+        in[24000] = bad;
+        float a, b, c, d, e;
+        for (uint32_t i = 0; i < N; i += 256) eng.processBlock(&in[i], &in[i], &outL[i], &outR[i], std::min(256u, N - i), a, b, c, d, e);
+        const float rms = checkFinite(outL, "broken input") && checkFinite(outR, "broken input") ? computeRms(outL, 72000, 24000) : 0.0f;
+        std::printf("  Level after a broken input sample = %.3f\n", rms);
+        if (!(rms > 0.02f && rms < 0.5f)) {
+            std::printf("[FAIL] reverb does not survive a broken input sample\n");
             ++failures;
         }
     }

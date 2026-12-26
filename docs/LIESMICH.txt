@@ -1,4 +1,4 @@
-﻿Blender Reverb 63  -  Version 1.1.0
+﻿Blender Reverb 63  -  Version 1.1.1
 Röhren-Federhall für Windows (VST3) und Mac (VST3, AU)
 ==================================================
 

@@ -1,0 +1,165 @@
+# Builds and tests the Windows and the Mac version from the same source. When src/DistrhoPluginInfo.h on the main
+# branch carries a new version number, both ZIP files are published as a new release. Their names never change, so the
+# download links in the README always lead to the newest version.
+name: Build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: msys2 {0}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - uses: msys2/setup-msys2@v2
+        with:
+          msystem: UCRT64
+          update: true
+          install: mingw-w64-ucrt-x86_64-gcc mingw-w64-ucrt-x86_64-cmake mingw-w64-ucrt-x86_64-ninja zip unzip
+      - name: Version number is the same everywhere
+        run: |
+          V=$(tr -d '\r' < src/DistrhoPluginInfo.h | sed -nE 's/^#define V63_VERSION_STRING "([0-9.]+)".*/\1/p')
+          grep -q "VERSION $V " CMakeLists.txt
+          grep -q "d_version(${V//./, })" src/BlenderReverb63Plugin.cpp
+          grep -q "Version $V" docs/LIESMICH.txt
+          grep -q "Version $V" docs/README.txt
+          grep -q "^## $V" CHANGELOG.md
+      - name: Build
+        run: |
+          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
+          ninja -C build BlenderReverb63-vst3 dsp_verify
+      - name: DSP checks
+        run: ./build/dsp_verify.exe
+      - name: Package
+        run: |
+          D=dist/BlenderReverb63; P=BlenderReverb63.vst3/Contents/x86_64-win; mkdir -p $D/$P
+          cp build/bin/$P/BlenderReverb63.vst3 $D/$P/
+          strip $D/$P/BlenderReverb63.vst3
+          objdump -p $D/$P/BlenderReverb63.vst3 | grep "DLL Name"
+          if objdump -p $D/$P/BlenderReverb63.vst3 | grep -iE "libgcc|libstdc|winpthread"; then echo "needs extra DLLs"; exit 1; fi
+          cp docs/LIESMICH.txt docs/README.txt docs/THIRD-PARTY-LICENSES.txt docs/screenshot-*.png $D/
+          cp LICENSE $D/LICENSE.txt
+          cd dist && zip -qr BlenderReverb63-win64.zip BlenderReverb63 && unzip -l BlenderReverb63-win64.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: BlenderReverb63-win64
+          path: dist/BlenderReverb63-win64.zip
+          if-no-files-found: error
+
+  windows-test:
+    needs: windows
+    runs-on: windows-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: BlenderReverb63-win64
+      - name: pluginval (VST3)
+        shell: pwsh
+        run: |
+          Expand-Archive BlenderReverb63-win64.zip -DestinationPath plugin
+          Invoke-WebRequest https://github.com/Tracktion/pluginval/releases/latest/download/pluginval_Windows.zip -OutFile pluginval.zip
+          Expand-Archive pluginval.zip -DestinationPath .
+          $p = Start-Process .\pluginval.exe -ArgumentList '--strictness-level','5','--skip-gui-tests','--validate-in-process','--output-dir','logs','--validate','"plugin\BlenderReverb63\BlenderReverb63.vst3"' -Wait -PassThru -NoNewWindow
+          Get-ChildItem logs -ErrorAction SilentlyContinue | Get-Content
+          if ($p.ExitCode -ne 0) { exit 1 }
+
+  mac: # builds for both kinds of Mac; mac-test runs the result on both
+    runs-on: macos-15-intel
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - name: Build (Apple Silicon and Intel)
+        run: |
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_OSX_ARCHITECTURES="arm64;x86_64" -DCMAKE_OSX_DEPLOYMENT_TARGET=10.15
+          cmake --build build -j 4
+      - name: DSP checks
+        run: ./build/dsp_verify
+      - name: Architectures and ad-hoc signature
+        run: |
+          for f in vst3 component; do
+            lipo -info build/bin/BlenderReverb63.$f/Contents/MacOS/BlenderReverb63
+            codesign --force --deep --sign - build/bin/BlenderReverb63.$f
+            codesign --verify --verbose build/bin/BlenderReverb63.$f
+          done
+      - name: Package
+        run: |
+          D="dist/BlenderReverb63"; mkdir -p "$D"
+          cp -R build/bin/BlenderReverb63.vst3 build/bin/BlenderReverb63.component "$D/"
+          cp docs/LIESMICH.txt docs/README.txt docs/THIRD-PARTY-LICENSES.txt docs/screenshot-*.png "$D/"
+          cp LICENSE "$D/LICENSE.txt"
+          cd dist && ditto -c -k --sequesterRsrc --keepParent BlenderReverb63 BlenderReverb63-mac.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: BlenderReverb63-mac
+          path: dist/BlenderReverb63-mac.zip
+          if-no-files-found: error
+
+  mac-test:
+    needs: mac
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: Intel, os: macos-15-intel }
+          - { name: Apple Silicon, os: macos-latest }
+    name: mac-test (${{ matrix.name }})
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: BlenderReverb63-mac
+      - name: Unpack
+        run: |
+          uname -m
+          ditto -x -k BlenderReverb63-mac.zip plugin
+          codesign --verify --verbose "plugin/BlenderReverb63/BlenderReverb63.vst3" "plugin/BlenderReverb63/BlenderReverb63.component"
+      - name: auval (Audio Unit)
+        run: |
+          mkdir -p ~/Library/Audio/Plug-Ins/Components
+          cp -R "plugin/BlenderReverb63/BlenderReverb63.component" ~/Library/Audio/Plug-Ins/Components/
+          killall -9 AudioComponentRegistrar || true
+          sleep 3
+          auval -strict -v aufx F615 Vt63
+      - name: Run it the way Ardour and Mixbus do
+        run: |
+          clang++ -std=c++17 -O1 tools/au_host_test.cpp -framework AudioToolbox -framework CoreFoundation -o au_host_test
+          ./au_host_test aufx F615 Vt63
+      - name: pluginval (VST3 and Audio Unit)
+        run: |
+          curl -sSfL -o pluginval.zip https://github.com/Tracktion/pluginval/releases/latest/download/pluginval_macOS.zip
+          unzip -q pluginval.zip
+          for f in "plugin/BlenderReverb63/BlenderReverb63.vst3" ~/Library/Audio/Plug-Ins/Components/BlenderReverb63.component; do
+            pluginval.app/Contents/MacOS/pluginval --strictness-level 5 --skip-gui-tests --validate-in-process --validate "$f"
+          done
+  release:
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: [windows, windows-test, mac, mac-test]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          merge-multiple: true
+      - name: Publish if the version number is new
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          V=$(sed -nE 's/^#define V63_VERSION_STRING "([0-9.]+)".*/\1/p' src/DistrhoPluginInfo.h)
+          if gh release view "v$V" > /dev/null 2>&1; then echo "Version $V is already published."; exit 0; fi
+          awk '/^## /{n++} n==1' CHANGELOG.md | tail -n +2 > notes.md
+          gh release create "v$V" BlenderReverb63-win64.zip BlenderReverb63-mac.zip --target "$GITHUB_SHA" --title "Blender Reverb 63 $V" --notes-file notes.md --latest
