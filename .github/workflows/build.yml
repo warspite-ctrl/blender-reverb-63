@@ -5,7 +5,7 @@ name: Build
 
 on:
   push:
-    branches: [main]
+    branches: [main, pruefung]
   pull_request:
   workflow_dispatch:
 
@@ -126,6 +126,18 @@ jobs:
           uname -m
           ditto -x -k BlenderReverb63-mac.zip plugin
           codesign --verify --verbose "plugin/BlenderReverb63/BlenderReverb63.vst3" "plugin/BlenderReverb63/BlenderReverb63.component"
+      - name: Old version 1.1.0 for comparison
+        continue-on-error: true
+        run: |
+          curl -sSfL -o old.zip https://github.com/warspite-ctrl/blender-reverb-63/releases/download/v1.1.0/BlenderReverb63-mac.zip
+          ditto -x -k old.zip old; mkdir -p ~/Library/Audio/Plug-Ins/Components
+          cp -R "$(find old -name BlenderReverb63.component | head -1)" ~/Library/Audio/Plug-Ins/Components/
+          killall -9 AudioComponentRegistrar || true
+          sleep 3
+          clang++ -std=c++17 -O1 tools/au_host_test.cpp -framework AudioToolbox -framework CoreFoundation -o au_host_test
+          ./au_host_test aufx F615 Vt63 2>/dev/null
+      - name: Remove the old version
+        run: rm -rf ~/Library/Audio/Plug-Ins/Components/BlenderReverb63.component
       - name: auval (Audio Unit)
         run: |
           mkdir -p ~/Library/Audio/Plug-Ins/Components
